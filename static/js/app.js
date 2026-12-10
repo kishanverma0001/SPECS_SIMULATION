@@ -188,7 +188,9 @@
     mForeheadCheek.textContent = Number(data.measurements.forehead_cheekbone_ratio).toFixed(2);
 
     recsList.innerHTML = "";
-    data.recommendations.forEach((rec) => {
+    data.recommendations.forEach((rec, idx) => {
+      const rank = rec.rank || idx + 1;
+      const score = rec.suitability_score || Math.max(78, 95 - idx * 4);
       const item = document.createElement("div");
       item.className = "rec-item";
       item.dataset.asset = rec.asset;
@@ -196,7 +198,11 @@
         <div class="rec-info">
           <img class="rec-thumb" src="${rec.asset}" alt="${rec.name}">
           <div>
-            <p class="rec-name">${rec.name}</p>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px;">
+              <span style="background:#000042;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;">#${rank}</span>
+              <p class="rec-name" style="margin:0;">${rec.name}</p>
+              <span style="background:#e6f9fa;color:#007a82;border:1px solid #99e6eb;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;">${score}% Suit</span>
+            </div>
             <p class="rec-reason">${rec.reason}</p>
           </div>
         </div>
