@@ -206,7 +206,10 @@
             <p class="rec-reason">${rec.reason}</p>
           </div>
         </div>
-        <button type="button" class="btn btn-outline btn-sm">Try On</button>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button type="button" class="btn btn-outline btn-sm">Try On</button>
+          <a href="https://www.lenskart.com/search?q=${encodeURIComponent(rec.name + ' eyeglasses')}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;">Buy &#8599;</a>
+        </div>
       `;
       item.querySelector("button").addEventListener("click", () => selectFrame(rec.name, rec.asset));
       recsList.appendChild(item);
