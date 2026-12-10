@@ -1,11 +1,13 @@
 """Optional PostgreSQL analytics logging (stores geometric metrics and uploaded photos)."""
 
 import json
+import logging
 import os
 from typing import Any
 
 import psycopg2
 
+logger = logging.getLogger(__name__)
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 
 
@@ -50,9 +52,9 @@ def init_db() -> None:
                     """
                 )
             conn.commit()
-    except Exception:
+    except Exception as exc:
         # Keep app operational even if external DB is temporarily unreachable
-        pass
+        logger.exception("Failed to initialize database: %s", exc)
 
 
 def log_analysis(
@@ -97,5 +99,5 @@ def log_analysis(
                     ),
                 )
             conn.commit()
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.exception("Failed to log analysis to database: %s", exc)
