@@ -117,6 +117,9 @@ ALL_FRAMES = [
     {"name": "Cat Eye", "asset": "/static/frames/cat-eye.svg"},
     {"name": "Browline", "asset": "/static/frames/browline.svg"},
     {"name": "Oversized", "asset": "/static/frames/oversized.svg"},
+    {"name": "Clubmaster", "asset": "/static/frames/clubmaster.svg"},
+    {"name": "Navigator", "asset": "/static/frames/navigator.svg"},
+    {"name": "Hexagonal", "asset": "/static/frames/hexagonal.svg"},
 ]
 
 

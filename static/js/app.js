@@ -15,6 +15,9 @@
     { name: "Cat Eye", asset: "/static/frames/cat-eye.svg" },
     { name: "Browline", asset: "/static/frames/browline.svg" },
     { name: "Oversized", asset: "/static/frames/oversized.svg" },
+    { name: "Clubmaster", asset: "/static/frames/clubmaster.svg" },
+    { name: "Navigator", asset: "/static/frames/navigator.svg" },
+    { name: "Hexagonal", asset: "/static/frames/hexagonal.svg" },
   ];
 
   const LOADING_MESSAGES = [
@@ -391,10 +394,7 @@
       const canvas = document.getElementById("tryon-canvas");
       if (!canvas) return;
       const activePill = document.querySelector(".frame-pill.active");
-      const name = activePill ? activePill.textContent.trim() : "Frame";
-      if (pinnedLooks.length >= 3) {
-        pinnedLooks.shift();
-      }
+      const name = activePill ? activePill.textContent.trim() : "Custom Frame";
       pinnedLooks.push({ name, dataUrl: canvas.toDataURL("image/png") });
       renderCompareGrid();
     });
