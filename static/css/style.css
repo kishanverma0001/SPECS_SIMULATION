@@ -931,3 +931,64 @@ body {
     width: 18px;
   }
 }
+
+/* Minimal Lenskart-inspired polish & mobile responsiveness */
+.site-header {
+  background: #000042;
+  border-bottom: 3px solid #00bac6;
+}
+
+.site-header .brand-name,
+.site-header .brand-tagline {
+  color: #ffffff;
+}
+
+.site-header .brand-tagline {
+  opacity: 0.8;
+}
+
+.site-header .brand-mark {
+  background: #00bac6;
+  color: #000042;
+}
+
+.btn-primary {
+  background-color: #00bac6;
+  color: #000042;
+  font-weight: 700;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: #009aa5;
+}
+
+.card {
+  border-radius: 14px;
+  box-shadow: 0 2px 12px rgba(0, 0, 66, 0.04);
+}
+
+.tryon-footer-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .main-content {
+    padding-top: 16px;
+    padding-bottom: 28px;
+  }
+
+  .tryon-footer-actions .btn {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
+  .rec-item > div:last-child {
+    width: 100%;
+  }
+
+  .rec-item > div:last-child .btn {
+    flex: 1;
+    justify-content: center;
+  }
+}
