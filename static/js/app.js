@@ -349,6 +349,64 @@
     window.FrameFitTryOn.downloadPng();
   });
 
+  // Side-by-side frame comparison
+  const btnPinCompare = document.getElementById("btn-pin-compare");
+  const btnClearCompare = document.getElementById("btn-clear-compare");
+  const comparePanel = document.getElementById("compare-panel");
+  const compareGrid = document.getElementById("compare-grid");
+  let pinnedLooks = [];
+
+  function renderCompareGrid() {
+    if (!comparePanel || !compareGrid) return;
+    if (pinnedLooks.length === 0) {
+      comparePanel.classList.add("hidden");
+      compareGrid.innerHTML = "";
+      return;
+    }
+    comparePanel.classList.remove("hidden");
+    compareGrid.innerHTML = pinnedLooks
+      .map(
+        (item, idx) => `
+        <div style="border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; background: #fff; text-align: center;">
+          <img src="${item.dataUrl}" alt="${item.name}" style="width: 100%; display: block; object-fit: cover;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; font-size: 12px; font-weight: 600;">
+            <span>${item.name}</span>
+            <button type="button" data-remove-compare="${idx}" style="border: none; background: none; cursor: pointer; font-size: 14px; color: #6b7280;" aria-label="Remove">&times;</button>
+          </div>
+        </div>`
+      )
+      .join("");
+
+    compareGrid.querySelectorAll("[data-remove-compare]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.dataset.removeCompare, 10);
+        pinnedLooks.splice(idx, 1);
+        renderCompareGrid();
+      });
+    });
+  }
+
+  if (btnPinCompare) {
+    btnPinCompare.addEventListener("click", () => {
+      const canvas = document.getElementById("tryon-canvas");
+      if (!canvas) return;
+      const activePill = document.querySelector(".frame-pill.active");
+      const name = activePill ? activePill.textContent.trim() : "Frame";
+      if (pinnedLooks.length >= 3) {
+        pinnedLooks.shift();
+      }
+      pinnedLooks.push({ name, dataUrl: canvas.toDataURL("image/png") });
+      renderCompareGrid();
+    });
+  }
+
+  if (btnClearCompare) {
+    btnClearCompare.addEventListener("click", () => {
+      pinnedLooks = [];
+      renderCompareGrid();
+    });
+  }
+
   if (dropZone) {
     ["dragenter", "dragover"].forEach((evt) => {
       dropZone.addEventListener(evt, (e) => {
