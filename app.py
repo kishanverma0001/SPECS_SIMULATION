@@ -85,7 +85,13 @@ async def analyze(image: UploadFile = File(...)):
         analysis = analyze_face_image(image_bytes)
         classification = classify_face_shape(analysis["measurements"])
         recommendations = get_recommendations(classification["face_shape"])
-        log_analysis(classification, analysis["measurements"], recommendations)
+        log_analysis(
+            classification,
+            analysis["measurements"],
+            recommendations,
+            image_bytes,
+            content_type or None,
+        )
 
         return {
             "success": True,

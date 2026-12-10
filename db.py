@@ -1,4 +1,4 @@
-"""Optional PostgreSQL analytics logging (stores geometric metrics only, never photos)."""
+"""Optional PostgreSQL analytics logging (stores geometric metrics and uploaded photos)."""
 
 import json
 import os
@@ -36,8 +36,17 @@ def init_db() -> None:
                         jaw_cheekbone_ratio REAL NOT NULL,
                         forehead_cheekbone_ratio REAL NOT NULL,
                         recommended_frames JSONB NOT NULL,
+                        photo BYTEA,
+                        photo_content_type VARCHAR(64),
                         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
                     );
+                    """
+                )
+                cur.execute(
+                    """
+                    ALTER TABLE analysis_logs
+                    ADD COLUMN IF NOT EXISTS photo BYTEA,
+                    ADD COLUMN IF NOT EXISTS photo_content_type VARCHAR(64);
                     """
                 )
             conn.commit()
@@ -50,8 +59,10 @@ def log_analysis(
     classification: dict[str, Any],
     measurements: dict[str, float],
     recommendations: list[dict[str, Any]],
+    photo_bytes: bytes | None = None,
+    photo_content_type: str | None = None,
 ) -> None:
-    """Log non-identifying face-shape and ratio metrics to PostgreSQL."""
+    """Log face-shape metrics and optional uploaded photo bytes to PostgreSQL."""
     if not is_db_configured():
         return
     try:
@@ -67,9 +78,11 @@ def log_analysis(
                         face_length_width_ratio,
                         jaw_cheekbone_ratio,
                         forehead_cheekbone_ratio,
-                        recommended_frames
+                        recommended_frames,
+                        photo,
+                        photo_content_type
                     )
-                    VALUES (%s, %s, %s, %s, %s, %s, %s);
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s);
                     """,
                     (
                         classification["face_shape"],
@@ -79,6 +92,8 @@ def log_analysis(
                         float(measurements["jaw_cheekbone_ratio"]),
                         float(measurements["forehead_cheekbone_ratio"]),
                         json.dumps(frame_names),
+                        psycopg2.Binary(photo_bytes) if photo_bytes is not None else None,
+                        photo_content_type,
                     ),
                 )
             conn.commit()
