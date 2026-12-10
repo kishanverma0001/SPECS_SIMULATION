@@ -101,3 +101,23 @@ def log_analysis(
             conn.commit()
     except Exception as exc:
         logger.exception("Failed to log analysis to database: %s", exc)
+
+
+def get_photo(log_id: int) -> tuple[bytes, str] | None:
+    """Fetch stored photo bytes and content type for a given analysis_logs id."""
+    if not is_db_configured():
+        return None
+    try:
+        with _get_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "SELECT photo, photo_content_type FROM analysis_logs WHERE id = %s;",
+                    (log_id,),
+                )
+                row = cur.fetchone()
+                if not row or row[0] is None:
+                    return None
+                return bytes(row[0]), row[1] or "image/jpeg"
+    except Exception as exc:
+        logger.exception("Failed to fetch photo from database: %s", exc)
+        return None
