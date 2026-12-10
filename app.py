@@ -4,13 +4,13 @@ import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, File, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from classifier import classify_face_shape
 from config import ALLOWED_MIME_TYPES, BASE_DIR, MAX_FILE_SIZE_BYTES
-from db import get_photo, init_db, log_analysis
+from db import init_db, log_analysis
 from face_analysis import AnalysisError, analyze_face_image, get_face_landmarker
 from recommendations import get_recommendations
 
@@ -47,16 +47,6 @@ async def index(request: Request):
 async def health():
     """Health check endpoint for Render."""
     return {"status": "ok"}
-
-
-@app.get("/api/photos/{log_id}")
-def view_photo(log_id: int):
-    """Return the stored photo for a given analysis_logs row ID."""
-    result = get_photo(log_id)
-    if result is None:
-        return JSONResponse(status_code=404, content={"error": "Photo not found"})
-    photo_bytes, content_type = result
-    return Response(content=photo_bytes, media_type=content_type)
 
 
 @app.post("/api/analyze")
