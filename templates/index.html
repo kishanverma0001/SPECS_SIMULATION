@@ -207,7 +207,11 @@
         <div class="frame-strip-wrap">
           <div class="strip-head">
             <span class="control-label">Select Frame Style</span>
-            <span class="strip-hint">Top 3 recommended shown first</span>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="strip-hint">Top 3 recommended shown first</span>
+              <label for="custom-frame-input" class="btn btn-outline btn-sm" style="cursor: pointer; margin: 0;">+ Upload Frame</label>
+              <input id="custom-frame-input" type="file" accept="image/png,image/svg+xml,image/webp,image/jpeg" class="hidden">
+            </div>
           </div>
           <div id="frame-selector" class="frame-selector"></div>
         </div>

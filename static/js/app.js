@@ -407,6 +407,22 @@
     });
   }
 
+  // Custom frame image upload for try-on
+  const customFrameInput = document.getElementById("custom-frame-input");
+  if (customFrameInput) {
+    customFrameInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.querySelectorAll(".frame-pill.active").forEach((el) => el.classList.remove("active"));
+        window.FrameFitTryOn.setFrame(reader.result);
+      };
+      reader.readAsDataURL(file);
+      customFrameInput.value = "";
+    });
+  }
+
   if (dropZone) {
     ["dragenter", "dragover"].forEach((evt) => {
       dropZone.addEventListener(evt, (e) => {
