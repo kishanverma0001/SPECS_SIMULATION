@@ -386,18 +386,18 @@
   const btnPinCompare = document.getElementById("btn-pin-compare");
   const btnClearCompare = document.getElementById("btn-clear-compare");
   const comparePanel = document.getElementById("compare-panel");
-  const compareGrid = document.getElementById("compare-grid");
+  const pinCompareGrid = document.getElementById("pin-compare-grid");
   let pinnedLooks = [];
 
   function renderCompareGrid() {
-    if (!comparePanel || !compareGrid) return;
+    if (!comparePanel || !pinCompareGrid) return;
     if (pinnedLooks.length === 0) {
       comparePanel.classList.add("hidden");
-      compareGrid.innerHTML = "";
+      pinCompareGrid.innerHTML = "";
       return;
     }
     comparePanel.classList.remove("hidden");
-    compareGrid.innerHTML = pinnedLooks
+    pinCompareGrid.innerHTML = pinnedLooks
       .map(
         (item, idx) => `
         <div style="border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; background: #fff; text-align: center;">
@@ -410,7 +410,7 @@
       )
       .join("");
 
-    compareGrid.querySelectorAll("[data-remove-compare]").forEach((btn) => {
+    pinCompareGrid.querySelectorAll("[data-remove-compare]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const idx = parseInt(btn.dataset.removeCompare, 10);
         pinnedLooks.splice(idx, 1);
@@ -423,8 +423,8 @@
     btnPinCompare.addEventListener("click", () => {
       const canvas = document.getElementById("tryon-canvas");
       if (!canvas) return;
-      const activePill = document.querySelector(".frame-pill.active");
-      const name = activePill ? activePill.textContent.trim() : "Custom Frame";
+      const activeChip = document.querySelector(".frame-chip.active span");
+      const name = activeChip ? activeChip.textContent.trim() : "Custom Frame";
       pinnedLooks.push({ name, dataUrl: canvas.toDataURL("image/png") });
       renderCompareGrid();
     });
