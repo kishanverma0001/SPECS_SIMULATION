@@ -43,22 +43,51 @@ window.FrameFitTryOn = (function () {
     render();
   }
 
+  function recolorSvgText(svgText, color) {
+    let updated = svgText.replace(/<svg\b([^>]*)>/i, (match, attrs) => {
+      let nextAttrs = attrs;
+      if (!/\bwidth\s*=/.test(nextAttrs) || !/\bheight\s*=/.test(nextAttrs)) {
+        const vbMatch = nextAttrs.match(/viewBox\s*=\s*"\s*[\d.-]+\s+[\d.-]+\s+([\d.]+)\s+([\d.]+)\s*"/i);
+        const vbW = vbMatch ? vbMatch[1] : "400";
+        const vbH = vbMatch ? vbMatch[2] : "160";
+        if (!/\bwidth\s*=/.test(nextAttrs)) nextAttrs += ` width="${vbW}"`;
+        if (!/\bheight\s*=/.test(nextAttrs)) nextAttrs += ` height="${vbH}"`;
+      }
+      return `<svg${nextAttrs}>`;
+    });
+
+    updated = updated.replace(/stroke="([^"]+)"/gi, (full, val) => {
+      const lower = val.trim().toLowerCase();
+      if (lower === "none" || lower.startsWith("rgba(255,255,255")) {
+        return full;
+      }
+      return `stroke="${color}"`;
+    });
+    return updated;
+  }
+
   async function loadFrameImage(assetUrl, color) {
     if (color && color !== "original") {
       try {
         if (!svgCache[assetUrl]) {
           const resp = await fetch(assetUrl);
+          if (!resp.ok) throw new Error("SVG fetch failed");
           svgCache[assetUrl] = await resp.text();
         }
-        const recolored = svgCache[assetUrl].replace(
-          /stroke="(#[0-9a-fA-F]{3,6})"/g,
-          `stroke="${color}"`
-        );
-        const dataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(recolored);
-        return await new Promise((resolve) => {
+        const recolored = recolorSvgText(svgCache[assetUrl], color);
+        const blob = new Blob([recolored], { type: "image/svg+xml;charset=utf-8" });
+        const blobUrl = URL.createObjectURL(blob);
+        return await new Promise((resolve, reject) => {
           const img = new Image();
-          img.onload = () => resolve(img);
-          img.src = dataUrl;
+          img.onload = () => {
+            URL.revokeObjectURL(blobUrl);
+            resolve(img);
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(blobUrl);
+            reject(new Error("Blob SVG load failed"));
+          };
+          img.src = blobUrl;
         });
       } catch (_err) {
         // Fall back to original SVG URL
@@ -67,6 +96,7 @@ window.FrameFitTryOn = (function () {
     return await new Promise((resolve) => {
       const img = new Image();
       img.onload = () => resolve(img);
+      img.onerror = () => resolve(img);
       img.src = assetUrl;
     });
   }
@@ -314,6 +344,11 @@ window.FrameFitTryOn = (function () {
     });
   }
 
+  function getSnapshotDataUrl() {
+    if (!state.photoImg) return "";
+    return canvas.toDataURL("image/png");
+  }
+
   return {
     setPhoto,
     setFrame,
@@ -324,5 +359,6 @@ window.FrameFitTryOn = (function () {
     downloadPng,
     renderComparison,
     downloadAllFromGrid,
+    getSnapshotDataUrl,
   };
 })();

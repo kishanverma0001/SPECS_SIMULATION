@@ -67,10 +67,13 @@
   const colorSelector = document.getElementById("color-selector");
   const activeFrameLabel = document.getElementById("active-frame-label");
   const btnCompareTop3 = document.getElementById("btn-compare-top3");
+  const btnAllFrames = document.getElementById("btn-all-frames");
   const singleCanvasWrap = document.getElementById("single-canvas-wrap");
   const compareSection = document.getElementById("compare-section");
+  const compareSubtitle = document.getElementById("compare-subtitle");
   const compareGrid = document.getElementById("compare-grid");
   const btnDownloadAll = document.getElementById("btn-download-all");
+  const printReportEl = document.getElementById("print-report");
   const btnToggleAnalysis = document.getElementById("btn-toggle-analysis");
   const analysisLegend = document.getElementById("analysis-legend");
   const btnResetPosition = document.getElementById("btn-reset-position");
@@ -86,6 +89,8 @@
   let loadingTimer = null;
   let activeAsset = null;
   let currentRecommendations = [];
+  let lastAnalysisData = null;
+  let gridMode = "single"; // "single" | "top3" | "all"
 
   function updateStepper(stepNum) {
     stepIndicators.forEach((el) => {
@@ -184,6 +189,7 @@
   }
 
   function renderResults(data) {
+    lastAnalysisData = data;
     resFaceShape.textContent = data.face_shape;
     resMatchScore.textContent = `${data.match_score}% Match`;
     if (resScoreBar) {
@@ -200,12 +206,7 @@
     }
 
     currentRecommendations = data.recommendations || [];
-    if (btnCompareTop3) {
-      btnCompareTop3.setAttribute("aria-pressed", "false");
-      btnCompareTop3.textContent = "All Frames Grid";
-    }
-    if (singleCanvasWrap) singleCanvasWrap.classList.remove("hidden");
-    if (compareSection) compareSection.classList.add("hidden");
+    setGridMode("single");
 
     recsList.innerHTML = "";
     data.recommendations.forEach((rec, idx) => {
@@ -468,17 +469,46 @@
     ];
   }
 
+  function setGridMode(mode) {
+    gridMode = mode;
+    const isTop3 = mode === "top3";
+    const isAll = mode === "all";
+    const isGrid = isTop3 || isAll;
+
+    if (btnCompareTop3) {
+      btnCompareTop3.setAttribute("aria-pressed", String(isTop3));
+      btnCompareTop3.textContent = isTop3 ? "Single View" : "Compare Top 3";
+    }
+    if (btnAllFrames) {
+      btnAllFrames.setAttribute("aria-pressed", String(isAll));
+      btnAllFrames.textContent = isAll ? "Single View" : "All Frames Grid";
+    }
+
+    if (singleCanvasWrap) singleCanvasWrap.classList.toggle("hidden", isGrid);
+    if (compareSection) compareSection.classList.toggle("hidden", !isGrid);
+
+    if (isGrid) {
+      const list = isTop3 ? currentRecommendations.slice(0, 3) : getOrderedFrames();
+      if (compareSubtitle) {
+        compareSubtitle.textContent = isTop3
+          ? "Top 3 recommended frames side-by-side"
+          : `All ${list.length} frames rendered on your photo`;
+      }
+      window.FrameFitTryOn.renderComparison(list, compareGrid, (name, asset) => {
+        setGridMode("single");
+        selectFrame(name, asset);
+      });
+    }
+  }
+
   if (colorSelector) {
     colorSelector.querySelectorAll(".color-chip").forEach((chip) => {
       chip.addEventListener("click", async () => {
         colorSelector.querySelectorAll(".color-chip").forEach((c) => c.classList.remove("active"));
         chip.classList.add("active");
         await window.FrameFitTryOn.setFrameColor(chip.dataset.color);
-        if (btnCompareTop3 && btnCompareTop3.getAttribute("aria-pressed") === "true") {
-          window.FrameFitTryOn.renderComparison(getOrderedFrames(), compareGrid, (name, asset) => {
-            btnCompareTop3.click();
-            selectFrame(name, asset);
-          });
+        if (gridMode !== "single") {
+          setGridMode(gridMode);
         }
       });
     });
@@ -486,18 +516,13 @@
 
   if (btnCompareTop3) {
     btnCompareTop3.addEventListener("click", () => {
-      const isPressed = btnCompareTop3.getAttribute("aria-pressed") === "true";
-      const next = !isPressed;
-      btnCompareTop3.setAttribute("aria-pressed", String(next));
-      btnCompareTop3.textContent = next ? "Single View" : "All Frames Grid";
-      singleCanvasWrap.classList.toggle("hidden", next);
-      compareSection.classList.toggle("hidden", !next);
-      if (next) {
-        window.FrameFitTryOn.renderComparison(getOrderedFrames(), compareGrid, (name, asset) => {
-          btnCompareTop3.click();
-          selectFrame(name, asset);
-        });
-      }
+      setGridMode(gridMode === "top3" ? "single" : "top3");
+    });
+  }
+
+  if (btnAllFrames) {
+    btnAllFrames.addEventListener("click", () => {
+      setGridMode(gridMode === "all" ? "single" : "all");
     });
   }
 
@@ -509,7 +534,58 @@
 
   if (btnPrintReport) {
     btnPrintReport.addEventListener("click", () => {
-      window.print();
+      if (!lastAnalysisData || !printReportEl) {
+        window.print();
+        return;
+      }
+      const snapshot = window.FrameFitTryOn.getSnapshotDataUrl();
+      const d = lastAnalysisData;
+      const m = d.measurements;
+      const recsHtml = (d.recommendations || [])
+        .map((r) => `<li><strong>${r.name}:</strong> ${r.reason}</li>`)
+        .join("");
+
+      printReportEl.innerHTML = `
+        <div class="pr-header">
+          <h1>FrameFit AI — Facial Analysis Report</h1>
+          <span>${new Date().toLocaleDateString()}</span>
+        </div>
+        <div class="pr-grid">
+          <div>
+            ${snapshot ? `<img class="pr-photo" src="${snapshot}" alt="Virtual Try-On">` : ""}
+          </div>
+          <div>
+            <div class="pr-box">
+              <h2>Face Shape</h2>
+              <p class="pr-shape">${d.face_shape} (${d.match_score}% Match)</p>
+              <p style="margin:0 0 6px;font-size:12px;color:#475569;">Secondary similarity: ${d.alternative_shape}</p>
+              <p style="margin:0;font-size:13px;">${d.explanation}</p>
+            </div>
+            <div class="pr-box">
+              <h3>Facial Proportions</h3>
+              <div class="pr-metrics">
+                <div><strong>Length / Width:</strong> ${Number(m.face_length_width_ratio).toFixed(2)}</div>
+                <div><strong>Jaw / Cheekbones:</strong> ${Number(m.jaw_cheekbone_ratio).toFixed(2)}</div>
+                <div><strong>Forehead / Cheekbones:</strong> ${Number(m.forehead_cheekbone_ratio).toFixed(2)}</div>
+                <div><strong>Suggested Fit:</strong> ${m.fit_size || "Medium"}</div>
+              </div>
+            </div>
+            <div class="pr-box">
+              <h3>Recommended Frames</h3>
+              <ul class="pr-recs">${recsHtml}</ul>
+            </div>
+          </div>
+        </div>
+        <p class="pr-disclaimer">
+          Face-shape classification is based on geometric heuristics and may vary with camera angle,
+          hairstyle, lighting and facial expression. Eyewear recommendations are aesthetic suggestions
+          and are not professional optical fitting advice.
+        </p>
+      `;
+      printReportEl.classList.remove("hidden");
+      setTimeout(() => {
+        window.print();
+      }, 150);
     });
   }
 

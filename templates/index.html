@@ -187,6 +187,9 @@
           </div>
           <div class="tryon-top-actions">
             <button id="btn-compare-top3" type="button" class="btn btn-outline btn-sm" aria-pressed="false">
+              Compare Top 3
+            </button>
+            <button id="btn-all-frames" type="button" class="btn btn-outline btn-sm" aria-pressed="false">
               All Frames Grid
             </button>
             <button id="btn-toggle-analysis" type="button" class="btn btn-outline btn-sm" aria-pressed="false">
@@ -209,7 +212,7 @@
 
         <div id="compare-section" class="hidden">
           <div class="compare-toolbar">
-            <span class="hint-text">All 11 frames rendered on your photo</span>
+            <span id="compare-subtitle" class="hint-text">All frames rendered on your photo</span>
             <button id="btn-download-all" type="button" class="btn btn-primary btn-sm">Download All</button>
           </div>
           <div id="compare-grid" class="compare-grid"></div>
@@ -365,6 +368,8 @@
       <span>Spec Simulation · Smart Eyewear Recommendation Using Facial Analysis</span>
     </div>
   </footer>
+
+  <div id="print-report" class="print-report hidden" aria-hidden="true"></div>
 
   <script src="/static/js/tryon.js"></script>
   <script src="/static/js/app.js"></script>
