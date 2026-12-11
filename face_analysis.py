@@ -194,6 +194,14 @@ def analyze_face_image(image_bytes: bytes) -> dict[str, Any]:
     jaw_width = _dist(jaw_left, jaw_right)
     chin_width = _dist(chin_left, chin_right)
     face_width = max(forehead_width, cheekbone_width, jaw_width)
+    eye_distance = _dist(left_eye_px, right_eye_px)
+    eye_face_ratio = eye_distance / max(face_width, 1e-6)
+    if eye_face_ratio < 0.44:
+        fit_size = "Wide"
+    elif eye_face_ratio > 0.49:
+        fit_size = "Narrow"
+    else:
+        fit_size = "Medium"
 
     left_jaw_angle = _angle_degrees(cheek_left, jaw_left, chin_bottom)
     right_jaw_angle = _angle_degrees(cheek_right, jaw_right, chin_bottom)
@@ -206,6 +214,7 @@ def analyze_face_image(image_bytes: bytes) -> dict[str, Any]:
         "forehead_jaw_ratio": round(forehead_width / max(jaw_width, 1e-6), 2),
         "chin_jaw_taper_ratio": round(chin_width / max(jaw_width, 1e-6), 2),
         "jaw_angle": round(jaw_angle, 1),
+        "fit_size": fit_size,
     }
 
     try_on = {

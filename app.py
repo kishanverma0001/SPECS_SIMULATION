@@ -115,6 +115,7 @@ async def analyze(image: UploadFile = File(...)):
                 "face_length_width_ratio": analysis["measurements"]["face_length_width_ratio"],
                 "jaw_cheekbone_ratio": analysis["measurements"]["jaw_cheekbone_ratio"],
                 "forehead_cheekbone_ratio": analysis["measurements"]["forehead_cheekbone_ratio"],
+                "fit_size": analysis["measurements"]["fit_size"],
             },
             "explanation": classification["explanation"],
             "recommendations": recommendations,

@@ -61,13 +61,19 @@
   const mLengthWidth = document.getElementById("m-length-width");
   const mJawCheek = document.getElementById("m-jaw-cheek");
   const mForeheadCheek = document.getElementById("m-forehead-cheek");
+  const mFitSize = document.getElementById("m-fit-size");
   const recsList = document.getElementById("recommendations-list");
   const frameSelector = document.getElementById("frame-selector");
+  const colorSelector = document.getElementById("color-selector");
   const activeFrameLabel = document.getElementById("active-frame-label");
+  const btnCompareTop3 = document.getElementById("btn-compare-top3");
+  const singleCanvasWrap = document.getElementById("single-canvas-wrap");
+  const compareGrid = document.getElementById("compare-grid");
   const btnToggleAnalysis = document.getElementById("btn-toggle-analysis");
   const analysisLegend = document.getElementById("analysis-legend");
   const btnResetPosition = document.getElementById("btn-reset-position");
   const btnDownload = document.getElementById("btn-download");
+  const btnPrintReport = document.getElementById("btn-print-report");
   const btnRestart = document.getElementById("btn-restart");
   const dropZone = document.getElementById("drop-zone");
   const stepIndicators = document.querySelectorAll("[data-step-ind]");
@@ -77,6 +83,7 @@
   let cameraStream = null;
   let loadingTimer = null;
   let activeAsset = null;
+  let currentRecommendations = [];
 
   function updateStepper(stepNum) {
     stepIndicators.forEach((el) => {
@@ -186,6 +193,17 @@
     mLengthWidth.textContent = Number(data.measurements.face_length_width_ratio).toFixed(2);
     mJawCheek.textContent = Number(data.measurements.jaw_cheekbone_ratio).toFixed(2);
     mForeheadCheek.textContent = Number(data.measurements.forehead_cheekbone_ratio).toFixed(2);
+    if (mFitSize) {
+      mFitSize.textContent = data.measurements.fit_size || "Medium";
+    }
+
+    currentRecommendations = data.recommendations || [];
+    if (btnCompareTop3) {
+      btnCompareTop3.setAttribute("aria-pressed", "false");
+      btnCompareTop3.textContent = "Compare Top 3";
+    }
+    if (singleCanvasWrap) singleCanvasWrap.classList.remove("hidden");
+    if (compareGrid) compareGrid.classList.add("hidden");
 
     recsList.innerHTML = "";
     data.recommendations.forEach((rec, idx) => {
@@ -437,6 +455,45 @@
         return;
       }
       setSelectedPhoto(file);
+    });
+  }
+
+  if (colorSelector) {
+    colorSelector.querySelectorAll(".color-chip").forEach((chip) => {
+      chip.addEventListener("click", async () => {
+        colorSelector.querySelectorAll(".color-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        await window.FrameFitTryOn.setFrameColor(chip.dataset.color);
+        if (btnCompareTop3 && btnCompareTop3.getAttribute("aria-pressed") === "true") {
+          window.FrameFitTryOn.renderComparison(currentRecommendations, compareGrid, (name, asset) => {
+            btnCompareTop3.click();
+            selectFrame(name, asset);
+          });
+        }
+      });
+    });
+  }
+
+  if (btnCompareTop3) {
+    btnCompareTop3.addEventListener("click", () => {
+      const isPressed = btnCompareTop3.getAttribute("aria-pressed") === "true";
+      const next = !isPressed;
+      btnCompareTop3.setAttribute("aria-pressed", String(next));
+      btnCompareTop3.textContent = next ? "Single View" : "Compare Top 3";
+      singleCanvasWrap.classList.toggle("hidden", next);
+      compareGrid.classList.toggle("hidden", !next);
+      if (next) {
+        window.FrameFitTryOn.renderComparison(currentRecommendations, compareGrid, (name, asset) => {
+          btnCompareTop3.click();
+          selectFrame(name, asset);
+        });
+      }
+    });
+  }
+
+  if (btnPrintReport) {
+    btnPrintReport.addEventListener("click", () => {
+      window.print();
     });
   }
 

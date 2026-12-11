@@ -6,10 +6,13 @@ window.FrameFitTryOn = (function () {
   const canvas = document.getElementById("tryon-canvas");
   const ctx = canvas.getContext("2d");
 
+  const svgCache = {};
+
   const state = {
     photoImg: null,
     frameImg: null,
     frameAsset: null,
+    frameColor: "original",
     tryOn: null,
     overlay: null,
     showAnalysis: false,
@@ -40,17 +43,54 @@ window.FrameFitTryOn = (function () {
     render();
   }
 
-  function setFrame(assetUrl) {
+  async function loadFrameImage(assetUrl, color) {
+    if (color && color !== "original") {
+      try {
+        if (!svgCache[assetUrl]) {
+          const resp = await fetch(assetUrl);
+          svgCache[assetUrl] = await resp.text();
+        }
+        const recolored = svgCache[assetUrl].replace(
+          /stroke="(#[0-9a-fA-F]{3,6})"/g,
+          `stroke="${color}"`
+        );
+        const dataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(recolored);
+        return await new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.src = dataUrl;
+        });
+      } catch (_err) {
+        // Fall back to original SVG URL
+      }
+    }
+    return await new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.src = assetUrl;
+    });
+  }
+
+  async function setFrame(assetUrl) {
     if (!assetUrl) return;
     state.frameAsset = assetUrl;
-    const img = new Image();
-    img.onload = function () {
-      if (state.frameAsset === assetUrl) {
+    const img = await loadFrameImage(assetUrl, state.frameColor);
+    if (state.frameAsset === assetUrl) {
+      state.frameImg = img;
+      render();
+    }
+  }
+
+  async function setFrameColor(color) {
+    state.frameColor = color || "original";
+    if (state.frameAsset) {
+      const asset = state.frameAsset;
+      const img = await loadFrameImage(asset, state.frameColor);
+      if (state.frameAsset === asset) {
         state.frameImg = img;
         render();
       }
-    };
-    img.src = assetUrl;
+    }
   }
 
   function setShowAnalysis(enabled) {
@@ -188,12 +228,60 @@ window.FrameFitTryOn = (function () {
     link.click();
   }
 
+  async function renderComparison(recommendations, containerEl, onSelect) {
+    if (!state.photoImg || !state.tryOn || !containerEl) return;
+    containerEl.innerHTML = "";
+    const w = Math.min(400, canvas.width);
+    const h = Math.round((canvas.height / canvas.width) * w);
+
+    for (const rec of recommendations) {
+      const card = document.createElement("div");
+      card.className = "compare-card";
+      const miniCanvas = document.createElement("canvas");
+      miniCanvas.width = w;
+      miniCanvas.height = h;
+      const mCtx = miniCanvas.getContext("2d");
+      mCtx.drawImage(state.photoImg, 0, 0, w, h);
+
+      const frameImg = await loadFrameImage(rec.asset, state.frameColor);
+      const le = state.tryOn.left_eye;
+      const re = state.tryOn.right_eye;
+      const leX = le.x * w;
+      const leY = le.y * h;
+      const reX = re.x * w;
+      const reY = re.y * h;
+      const eyeDist = Math.hypot(reX - leX, reY - leY);
+      const frameWidth = (eyeDist / 0.425) * state.adjust.scale;
+      const frameHeight = frameWidth * (160 / 400);
+      const centerX = (leX + reX) / 2;
+      const centerY = (leY + reY) / 2;
+      const angleRad = ((state.tryOn.rotation || 0) * Math.PI) / 180;
+
+      mCtx.save();
+      mCtx.translate(centerX, centerY);
+      mCtx.rotate(angleRad);
+      mCtx.drawImage(frameImg, -frameWidth / 2, -frameHeight / 2, frameWidth, frameHeight);
+      mCtx.restore();
+
+      const label = document.createElement("span");
+      label.textContent = rec.name;
+      card.appendChild(miniCanvas);
+      card.appendChild(label);
+      card.addEventListener("click", () => {
+        if (onSelect) onSelect(rec.name, rec.asset);
+      });
+      containerEl.appendChild(card);
+    }
+  }
+
   return {
     setPhoto,
     setFrame,
+    setFrameColor,
     setShowAnalysis,
     adjust,
     resetAdjustments,
     downloadPng,
+    renderComparison,
   };
 })();

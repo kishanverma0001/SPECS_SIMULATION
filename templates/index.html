@@ -186,6 +186,9 @@
             <p id="active-frame-label" class="hint-text">Select a recommended frame to preview</p>
           </div>
           <div class="tryon-top-actions">
+            <button id="btn-compare-top3" type="button" class="btn btn-outline btn-sm" aria-pressed="false">
+              Compare Top 3
+            </button>
             <button id="btn-toggle-analysis" type="button" class="btn btn-outline btn-sm" aria-pressed="false">
               Show Analysis
             </button>
@@ -200,8 +203,36 @@
           <span><i style="background:#ec4899"></i>Jaw</span>
         </div>
 
-        <div class="canvas-wrap">
+        <div id="single-canvas-wrap" class="canvas-wrap">
           <canvas id="tryon-canvas"></canvas>
+        </div>
+
+        <div id="compare-grid" class="compare-grid hidden"></div>
+
+        <div class="color-strip-wrap">
+          <span class="control-label">Frame Finish</span>
+          <div id="color-selector" class="color-selector">
+            <button type="button" class="color-chip active" data-color="original">
+              <span class="swatch" style="background: linear-gradient(135deg, #18181b 50%, #64748b 50%)"></span>
+              Original
+            </button>
+            <button type="button" class="color-chip" data-color="#18181b">
+              <span class="swatch" style="background:#18181b"></span>
+              Matte Black
+            </button>
+            <button type="button" class="color-chip" data-color="#7c2d12">
+              <span class="swatch" style="background:#7c2d12"></span>
+              Tortoise
+            </button>
+            <button type="button" class="color-chip" data-color="#b45309">
+              <span class="swatch" style="background:#b45309"></span>
+              Gold
+            </button>
+            <button type="button" class="color-chip" data-color="#475569">
+              <span class="swatch" style="background:#475569"></span>
+              Gunmetal
+            </button>
+          </div>
         </div>
 
         <div class="frame-strip-wrap">
@@ -291,6 +322,10 @@
               <span class="metric-name">Forehead / Cheekbones</span>
               <span id="m-forehead-cheek" class="metric-value">—</span>
             </div>
+            <div class="metric-item">
+              <span class="metric-name">Suggested Fit</span>
+              <span id="m-fit-size" class="metric-value">—</span>
+            </div>
           </div>
         </div>
 
@@ -299,9 +334,14 @@
           <div id="recommendations-list" class="recs-list"></div>
         </div>
 
-        <button id="btn-restart" type="button" class="btn btn-secondary btn-full">
-          Analyze Another Photo
-        </button>
+        <div class="sidebar-actions">
+          <button id="btn-print-report" type="button" class="btn btn-outline btn-full">
+            Print / Save Report
+          </button>
+          <button id="btn-restart" type="button" class="btn btn-secondary btn-full">
+            Analyze Another Photo
+          </button>
+        </div>
 
         <p class="disclaimer-text">
           Face-shape classification is based on geometric heuristics and may vary with camera angle,
