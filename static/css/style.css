@@ -982,11 +982,20 @@ body {
   flex-shrink: 0;
 }
 
-/* Compare Top 3 Grid */
+/* All Frames Grid */
+.compare-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
 .compare-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 
 .compare-card {
@@ -994,8 +1003,6 @@ body {
   border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--surface-subtle);
-  text-align: center;
-  cursor: pointer;
   transition: border-color 0.15s ease;
 }
 
@@ -1008,14 +1015,42 @@ body {
   width: 100%;
   height: auto;
   background: #0f172a;
+  cursor: pointer;
 }
 
-.compare-card span {
-  display: block;
-  padding: 7px 6px;
+.compare-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 9px;
+}
+
+.compare-card-footer span {
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compare-dl-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.compare-dl-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .sidebar-actions {

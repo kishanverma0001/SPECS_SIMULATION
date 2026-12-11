@@ -187,7 +187,7 @@
           </div>
           <div class="tryon-top-actions">
             <button id="btn-compare-top3" type="button" class="btn btn-outline btn-sm" aria-pressed="false">
-              Compare Top 3
+              All Frames Grid
             </button>
             <button id="btn-toggle-analysis" type="button" class="btn btn-outline btn-sm" aria-pressed="false">
               Show Analysis
@@ -207,7 +207,13 @@
           <canvas id="tryon-canvas"></canvas>
         </div>
 
-        <div id="compare-grid" class="compare-grid hidden"></div>
+        <div id="compare-section" class="hidden">
+          <div class="compare-toolbar">
+            <span class="hint-text">All 11 frames rendered on your photo</span>
+            <button id="btn-download-all" type="button" class="btn btn-primary btn-sm">Download All</button>
+          </div>
+          <div id="compare-grid" class="compare-grid"></div>
+        </div>
 
         <div class="color-strip-wrap">
           <span class="control-label">Frame Finish</span>

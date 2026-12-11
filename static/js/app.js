@@ -68,7 +68,9 @@
   const activeFrameLabel = document.getElementById("active-frame-label");
   const btnCompareTop3 = document.getElementById("btn-compare-top3");
   const singleCanvasWrap = document.getElementById("single-canvas-wrap");
+  const compareSection = document.getElementById("compare-section");
   const compareGrid = document.getElementById("compare-grid");
+  const btnDownloadAll = document.getElementById("btn-download-all");
   const btnToggleAnalysis = document.getElementById("btn-toggle-analysis");
   const analysisLegend = document.getElementById("analysis-legend");
   const btnResetPosition = document.getElementById("btn-reset-position");
@@ -200,10 +202,10 @@
     currentRecommendations = data.recommendations || [];
     if (btnCompareTop3) {
       btnCompareTop3.setAttribute("aria-pressed", "false");
-      btnCompareTop3.textContent = "Compare Top 3";
+      btnCompareTop3.textContent = "All Frames Grid";
     }
     if (singleCanvasWrap) singleCanvasWrap.classList.remove("hidden");
-    if (compareGrid) compareGrid.classList.add("hidden");
+    if (compareSection) compareSection.classList.add("hidden");
 
     recsList.innerHTML = "";
     data.recommendations.forEach((rec, idx) => {
@@ -458,6 +460,14 @@
     });
   }
 
+  function getOrderedFrames() {
+    const recAssets = new Set(currentRecommendations.map((r) => r.asset));
+    return [
+      ...currentRecommendations.map((r) => ({ name: r.name, asset: r.asset })),
+      ...ALL_FRAMES.filter((f) => !recAssets.has(f.asset)),
+    ];
+  }
+
   if (colorSelector) {
     colorSelector.querySelectorAll(".color-chip").forEach((chip) => {
       chip.addEventListener("click", async () => {
@@ -465,7 +475,7 @@
         chip.classList.add("active");
         await window.FrameFitTryOn.setFrameColor(chip.dataset.color);
         if (btnCompareTop3 && btnCompareTop3.getAttribute("aria-pressed") === "true") {
-          window.FrameFitTryOn.renderComparison(currentRecommendations, compareGrid, (name, asset) => {
+          window.FrameFitTryOn.renderComparison(getOrderedFrames(), compareGrid, (name, asset) => {
             btnCompareTop3.click();
             selectFrame(name, asset);
           });
@@ -479,15 +489,21 @@
       const isPressed = btnCompareTop3.getAttribute("aria-pressed") === "true";
       const next = !isPressed;
       btnCompareTop3.setAttribute("aria-pressed", String(next));
-      btnCompareTop3.textContent = next ? "Single View" : "Compare Top 3";
+      btnCompareTop3.textContent = next ? "Single View" : "All Frames Grid";
       singleCanvasWrap.classList.toggle("hidden", next);
-      compareGrid.classList.toggle("hidden", !next);
+      compareSection.classList.toggle("hidden", !next);
       if (next) {
-        window.FrameFitTryOn.renderComparison(currentRecommendations, compareGrid, (name, asset) => {
+        window.FrameFitTryOn.renderComparison(getOrderedFrames(), compareGrid, (name, asset) => {
           btnCompareTop3.click();
           selectFrame(name, asset);
         });
       }
+    });
+  }
+
+  if (btnDownloadAll) {
+    btnDownloadAll.addEventListener("click", () => {
+      window.FrameFitTryOn.downloadAllFromGrid(compareGrid);
     });
   }
 
